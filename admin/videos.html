@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ستارليغ - إدارة الفيديوهات</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/admin.css" />
+  <!-- Firebase CDN (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
+  <!-- Firebase config -->
+  <script src="../js/config.js"></script>
+  <!-- Admin common -->
+  <script src="./admin.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      try { window.AdminAuth && window.AdminAuth.requireAuth(); } catch(e) {}
+      const cur = location.pathname.split('/').pop();
+      document.querySelectorAll('.sidebar .nav-link').forEach(a=>{ if(a.getAttribute('href').includes(cur)) a.classList.add('active'); });
+    });
+  </script>
+  <style>
+    .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media(max-width:800px){.grid-2{grid-template-columns:1fr}}
+    .thumb{width:160px; height:90px; border-radius:8px; overflow:hidden; display:block; background:#111}
+    .thumb iframe, .thumb img{width:100%; height:100%; object-fit:cover}
+    .actions-cell{white-space:nowrap}
+    textarea.input{min-height:100px}
+  </style>
+</head>
+<body class="admin admin-videos">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo"><img src="https://f.top4top.io/p_354656mq11.png" alt="ستارليغ" style="width:36px;height:36px;object-fit:contain" /></div>
+      <div class="brand-text">
+        <div class="brand-title">ستارليغ</div>
+        <div class="brand-sub">لوحة الإدارة</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link" href="./index.html">🏠 <span>اللوحة الرئيسية</span></a>
+      <a class="nav-link" href="./slides.html">🖼️ <span>السلايدر</span></a>
+      <a class="nav-link" href="./teams.html">🛡️ <span>الفرق</span></a>
+      <a class="nav-link" href="./matches.html">🏟️ <span>المباريات</span></a>
+      <a class="nav-link" href="./news.html">📰 <span>الأخبار</span></a>
+      <a class="nav-link" href="./videos.html">🎬 <span>الفيديوهات</span></a>
+      <a class="nav-link" href="./partners.html">🤝 <span>الشركاء</span></a>
+      <a class="nav-link" href="./registrations.html">📝 <span>طلبات التسجيل</span></a>
+      <a class="nav-link" href="./players.html">✅ <span>تأهيل اللاعبين</span></a>
+      <a class="nav-link" href="./settings.html">⚙️ <span>الإعدادات</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <button id="btn-logout" class="btn danger" style="width:100%">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <div class="layout-main">
+    <header class="topbar">
+      <div class="topbar-left"><div class="search"><input class="input" placeholder="ابحث في الفيديوهات..." /></div></div>
+      <div class="topbar-right"><div class="admin-user"><div class="avatar">A</div><div class="meta"><div class="name">المشرف</div><div class="role">Admin</div></div></div></div>
+    </header>
+
+    <main class="content container">
+      <section class="panel">
+        <div class="panel-header"><h1>الفيديوهات</h1></div>
+
+        <div class="card padded" style="margin-bottom:12px">
+          <h3 style="margin-top:0">إضافة/تعديل فيديو</h3>
+          <form id="video-form" class="form">
+            <input type="hidden" id="video-id" />
+            <div class="grid-2">
+              <label class="field"><span>العنوان</span><input id="video-title" class="input" placeholder="مثال: أجمل الأهداف" required /></label>
+              <label class="field"><span>رابط يوتيوب/فيميو (اختياري)</span><input id="video-url" class="input" placeholder="https://youtu.be/... أو https://vimeo.com/..." /></label>
+            </div>
+            <label class="field"><span>كود التضمين (Embed HTML)</span>
+              <textarea id="video-embed" class="input" placeholder="مثال: &lt;iframe ...&gt;&lt;/iframe&gt;"></textarea>
+            </label>
+            <div class="actions"><button type="submit" class="btn primary">حفظ</button><button id="reset-video" type="button" class="btn">تفريغ</button></div>
+          </form>
+          <div class="small muted">ملاحظة: إذا أدخلت رابط يوتيوب أو فيميو، سيتم توليد كود التضمين تلقائياً. يمكنك كذلك لصق كود التضمين مباشرة.</div>
+        </div>
+
+        <div class="table-wrapper card">
+          <table class="table" id="videos-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>العنوان</th>
+                <th>المعاينة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./videos.js"></script>
+</body>
+</html>

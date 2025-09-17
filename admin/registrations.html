@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ستارليغ - طلبات التسجيل</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/admin.css" />
+  <!-- Firebase CDN (compat) --><script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script><!-- Firebase config --><script src="../js/config.js"></script>
+  <script defer src="./admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      try { window.AdminAuth && window.AdminAuth.requireAuth(); } catch(e) {}
+      const cur = location.pathname.split('/').pop();
+      document.querySelectorAll('.sidebar .nav-link').forEach(a=>{ if(a.getAttribute('href').includes(cur)) a.classList.add('active'); });
+    });
+  </script>
+</head>
+<body class="admin admin-registrations">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo"><img src="https://f.top4top.io/p_354656mq11.png" alt="ستارليغ" style="width:36px;height:36px;object-fit:contain" /></div>
+      <div class="brand-text">
+        <div class="brand-title">ستارليغ</div>
+        <div class="brand-sub">لوحة الإدارة</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link" href="./index.html">🏠 <span>اللوحة الرئيسية</span></a>
+      <a class="nav-link" href="./slides.html">🖼️ <span>السلايدر</span></a>
+      <a class="nav-link" href="./teams.html">🛡️ <span>الفرق</span></a>
+      <a class="nav-link" href="./matches.html">🏟️ <span>المباريات</span></a>
+      <a class="nav-link" href="./news.html">📰 <span>الأخبار</span></a>
+      <a class="nav-link" href="./videos.html">🎬 <span>الفيديوهات</span></a>
+      <a class="nav-link" href="./partners.html">🤝 <span>الشركاء</span></a>
+      <a class="nav-link" href="./registrations.html">📝 <span>طلبات التسجيل</span></a>
+      <a class="nav-link" href="./settings.html">⚙️ <span>الإعدادات</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <button id="btn-logout" class="btn danger" style="width:100%">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <div class="layout-main">
+    <header class="topbar">
+      <div class="topbar-left"><div class="search"><input id="q" class="input" placeholder="ابحث باسم الفريق، المدينة أو البريد..." /></div></div>
+      <div class="topbar-right"><div class="admin-user"><div class="avatar">A</div><div class="meta"><div class="name">المشرف</div><div class="role">Admin</div></div></div></div>
+    </header>
+
+    <main class="content container">
+      <section class="panel">
+        <div class="panel-header">
+          <h1>طلبات تسجيل الفرق</h1>
+          <div class="muted">استعرض الطلبات و وافق/ارفض بسرعة مع تصفية وبحث.</div>
+        </div>
+
+        <div class="card padded" style="margin-bottom:12px">
+          <div class="toolbar" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+            <select id="city" class="input" style="min-width:160px">
+              <option value="">كل المدن</option>
+            </select>
+            <select id="status" class="input" style="min-width:160px">
+              <option value="">كل الحالات</option>
+              <option value="pending">قيد المراجعة</option>
+              <option value="approved">مقبول</option>
+              <option value="rejected">مرفوض</option>
+            </select>
+            <div style="margin-inline-start:auto; display:flex; gap:8px; align-items:center">
+              <span class="muted small">العرض:</span>
+              <button id="view-cards" class="btn primary">بطاقات</button>
+              <button id="view-table" class="btn">جدول</button>
+            </div>
+          </div>
+          <div class="summary" style="margin-top:10px; display:flex; gap:12px; flex-wrap:wrap">
+            <div class="chip">الإجمالي: <b id="count-total">0</b></div>
+            <div class="chip">اليوم: <b id="count-today">0</b></div>
+            <div class="chip">قيد المراجعة: <b id="count-pending">0</b></div>
+            <div class="chip">مقبول: <b id="count-approved">0</b></div>
+            <div class="chip">مرفوض: <b id="count-rejected">0</b></div>
+          </div>
+        </div>
+
+        <!-- Cards view -->
+        <div id="cards-view" class="reg-grid"></div>
+
+        <!-- Table view -->
+        <div id="table-view" class="table-wrapper card" style="display:none">
+          <table class="table" id="registrations">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم الفريق</th>
+                <th>المدينة</th>
+                <th>البريد الإلكتروني</th>
+                <th>الهاتف</th>
+                <th>تاريخ الإرسال</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./registrations.js"></script>
+</body>
+</html>

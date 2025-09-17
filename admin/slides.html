@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ستارليغ - إدارة السلايدر</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/admin.css" />
+  <!-- Firebase CDN (compat) --><script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script><!-- Firebase config --><script src="../js/config.js"></script>
+  <script defer src="./admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      try { window.AdminAuth && window.AdminAuth.requireAuth(); } catch(e) {}
+      const cur = location.pathname.split('/').pop();
+      document.querySelectorAll('.sidebar .nav-link').forEach(a=>{
+        if(a.getAttribute('href').includes(cur)) a.classList.add('active');
+      });
+    });
+  </script>
+  <style>
+    .thumb{width:120px; height:72px; border-radius:8px; overflow:hidden; display:block; background:#223}
+    .thumb img{width:100%; height:100%; object-fit:cover}
+    .actions-cell{white-space:nowrap}
+    .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media(max-width:800px){.grid-2{grid-template-columns:1fr}}
+    .sortable-row{cursor:grab}
+    .sortable-row:active{cursor:grabbing}
+  </style>
+</head>
+<body class="admin admin-slides">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo"><img src="https://f.top4top.io/p_354656mq11.png" alt="ستارليغ" style="width:36px;height:36px;object-fit:contain" /></div>
+      <div class="brand-text">
+        <div class="brand-title">ستارليغ</div>
+        <div class="brand-sub">لوحة الإدارة</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-link" href="./index.html">🏠 <span>اللوحة الرئيسية</span></a>
+      <a class="nav-link" href="./slides.html">🖼️ <span>السلايدر</span></a>
+      <a class="nav-link" href="./teams.html">🛡️ <span>الفرق</span></a>
+      <a class="nav-link" href="./matches.html">🏟️ <span>المباريات</span></a>
+      <a class="nav-link" href="./news.html">📰 <span>الأخبار</span></a>
+      <a class="nav-link" href="./videos.html">🎬 <span>الفيديوهات</span></a>
+      <a class="nav-link" href="./partners.html">🤝 <span>الشركاء</span></a>
+      <a class="nav-link" href="./registrations.html">📝 <span>طلبات التسجيل</span></a>
+      <a class="nav-link" href="./settings.html">⚙️ <span>الإعدادات</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <button id="btn-logout" class="btn danger" style="width:100%">تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <div class="layout-main">
+    <header class="topbar">
+      <div class="topbar-left"><div class="search"><input class="input" placeholder="ابحث..." /></div></div>
+      <div class="topbar-right"><div class="admin-user"><div class="avatar">A</div><div class="meta"><div class="name">المشرف</div><div class="role">Admin</div></div></div></div>
+    </header>
+
+    <main class="content container">
+      <section class="panel" style="margin-top:6px">
+        <div class="panel-header">
+          <h1>السلايدر الرئيسي</h1>
+          <div class="muted">تحكم بالصور الظاهرة في الواجهة الرئيسية</div>
+        </div>
+
+        <div class="card padded" style="margin-bottom:12px">
+          <h3 style="margin-top:0">إضافة/تعديل صورة</h3>
+          <form id="form-slide" class="form">
+            <input type="hidden" id="slide-id" />
+            <input type="hidden" id="slide-storage-path" />
+            <div class="grid-2">
+              <label class="field">
+                <span>رابط الصورة (URL)</span>
+                <input id="slide-url" class="input" placeholder="https://..." />
+              </label>
+              <label class="field">
+                <span>أو تحميل صورة</span>
+                <input id="slide-file" type="file" accept="image/*" class="input" />
+              </label>
+            </div>
+            <div class="grid-2">
+              <label class="field">
+                <span>وصف (اختياري)</span>
+                <input id="slide-caption" class="input" placeholder="نص يظهر فوق الصورة" />
+              </label>
+              <label class="field">
+                <span>رابط عند الضغط (اختياري)</span>
+                <input id="slide-link" class="input" placeholder="https://..." />
+              </label>
+            </div>
+            <div class="actions">
+              <button type="submit" class="btn primary">حفظ</button>
+              <button id="btn-reset" type="button" class="btn">تفريغ الحقول</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrapper card">
+          <table class="table" id="slides-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الصورة</th>
+                <th>الوصف</th>
+                <th>الرابط</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="card padded" style="margin-top:12px">
+          <h3 style="margin-top:0">إعدادات السلايدر</h3>
+          <div class="grid-2">
+            <label class="field">
+              <span>تشغيل تلقائي</span>
+              <select id="set-autoplay" class="input">
+                <option value="true">نعم</option>
+                <option value="false">لا</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>مدة الظهور (ثواني)</span>
+              <input id="set-interval" type="number" min="2" max="30" class="input" placeholder="6" />
+            </label>
+          </div>
+          <div class="actions" style="margin-top:8px">
+            <button id="save-settings" class="btn">حفظ الإعدادات</button>
+          </div>
+          <div class="small muted">ملاحظة: تغيير المدة مدعوم الآن ويؤثر على زمن التحريك في الواجهة.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./slides.js"></script>
+</body>
+</html>

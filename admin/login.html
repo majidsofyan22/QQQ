@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول - ستارليغ</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/admin.css" />
+
+</head>
+<body class="admin">
+  <main class="login-page">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo"><img src="https://f.top4top.io/p_354656mq11.png" alt="شعار ستارليغ" /></div>
+        <div>
+          <div class="login-title">لوحة إدارة ستارليغ</div>
+          <div class="login-muted">يرجى إدخال بريدك وكلمة المرور للوصول إلى لوحة التحكم</div>
+        </div>
+      </div>
+
+      <div class="form">
+        <label class="field">
+          <span>البريد الإلكتروني</span>
+          <input id="user" class="input" type="email" placeholder="admin@example.com" autocomplete="username" />
+        </label>
+        <label class="field">
+          <span>كلمة المرور</span>
+          <div style="display:flex; align-items:center; gap:8px">
+            <input id="pass" type="password" class="input" placeholder="••••••••" style="flex:1" autocomplete="current-password" />
+            <button id="toggle" class="btn" type="button" aria-label="إظهار/إخفاء كلمة المرور" title="إظهار/إخفاء كلمة المرور">👁️</button>
+          </div>
+          <div class="login-muted" style="margin-top:6px">
+            يتم إدارة حسابات الإدمن من Firebase Auth (البريد/كلمة المرور)
+          </div>
+        </label>
+        <div class="actions" style="margin-top:10px">
+          <button id="login" class="btn primary" style="width:100%">تسجيل الدخول</button>
+        </div>
+        <div id="login-msg" class="login-muted" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Firebase CDN (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-auth-compat.js"></script>
+  <!-- Firebase config -->
+  <script src="../js/config.js"></script>
+  <!-- AdminAuth wiring + login handlers (now centralized) -->
+  <script src="./admin.js"></script>
+  <script>
+    // السماح بالتشغيل من file:// أيضاً والاعتماد على Firebase فقط
+    (function(){
+      const okProto = /^(http|https|file):$/i.test(location.protocol);
+      if(!okProto){ console.warn('Protocol not standard; continuing.'); }
+      if(!(window.firebase && window.firebaseAuth)){
+        console.warn('Firebase غير مهيأ بعد. تأكد من سكربتات Firebase + config.js');
+      }
+    })();
+  </script>
+</body>
+</html>
